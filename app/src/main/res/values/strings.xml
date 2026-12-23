@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">StockManager</string>
+
+
+    <string name="open">Open Navigation</string>
+    <string name="close">Close Navigation</string>
+    <string name="backup">Backup</string>
+    <string name="restore">Restore</string>
+    <string name="exit">Exit</string>
+    <string name="add">Add</string>
+    <string name="setting">Setting</string>
+    <string name="components">Components</string>
+    <string name="components_stock">Components stock</string>
+    <string name="computers">Computers</string>
+    <string name="part_number">Part number</string>
+    <string name="component_type">Type</string>
+    <string name="package_name">Package</string>
+    <string name="package_beside">Package beside</string>
+    <string name="description">Description</string>
+    <string name="quantity">Quantity</string>
+    <string name="select_pdf">Select PDF</string>
+    <string name="cancel">Cancel</string>
+</resources>
