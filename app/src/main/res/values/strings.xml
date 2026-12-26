@@ -20,4 +20,19 @@
     <string name="quantity">Quantity</string>
     <string name="select_pdf">Select PDF</string>
     <string name="cancel">Cancel</string>
+    <string name="select_component_image">Select component image</string>
+    <string name="choose_from_gallery">Choose from Gallery</string>
+    <string name="take_photo">Take a Photo</string>
+    <string name="image_load_failed">Could not load this image</string>
+    <string name="camera_unavailable">No camera app is available</string>
+    <string name="edit_component">Edit Component</string>
+    <string name="delete_component">Delete Component</string>
+    <string name="confirm_delete_component">Delete %1$s?</string>
+    <string name="component_deleted">Component deleted</string>
+    <string name="component_delete_failed">Could not delete component</string>
+    <string name="component_save_failed">Could not save component</string>
+    <string name="update">Update</string>
+    <string name="remove_image">Remove image</string>
+    <string name="open_data_sheet">Open data sheet</string>
+    <string name="image_cleanup_failed">Could not verify image usage; image was retained</string>
 </resources>

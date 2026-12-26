@@ -57,6 +57,10 @@ public class ListComponents {
         return dataSheetPath;
     }
 
+    public String getImagePath() {
+        return imagePath;
+    }
+
     public int getQty() {
         return qty;
     }

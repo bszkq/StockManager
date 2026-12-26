@@ -152,6 +152,15 @@ public class DbHelperComponents extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)});
     }
 
+    public boolean isImagePathInUse(String imagePath) {
+        try (Cursor cursor = getReadableDatabase().query(
+                TABLE_COMPONENT, new String[]{KEY_ID},
+                KEY_IMAGEPATH + "=?", new String[]{imagePath},
+                null, null, null, "1")) {
+            return cursor.moveToFirst();
+        }
+    }
+
     public boolean componentExists(String partNumber) {
         try (Cursor cursor = getReadableDatabase().query(
                 TABLE_COMPONENT, new String[]{KEY_ID},

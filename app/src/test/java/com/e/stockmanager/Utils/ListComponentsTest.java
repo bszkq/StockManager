@@ -9,7 +9,7 @@ public class ListComponentsTest {
     public void componentRetainsStockFields() {
         ListComponents component = new ListComponents(
                 7, "STM32", "MCU", "LQFP",
-                "32-bit", "ARM Cortex-M", "", "", 12);
+                "32-bit", "ARM Cortex-M", "stm32.img", "", 12);
 
         assertEquals(7, component.getId());
         assertEquals("STM32", component.getPartNumber());
@@ -17,6 +17,7 @@ public class ListComponentsTest {
         assertEquals("LQFP", component.getPackageName());
         assertEquals("32-bit", component.getPackage_Beside());
         assertEquals("ARM Cortex-M", component.getDescription());
+        assertEquals("stm32.img", component.getImagePath());
         assertEquals(12, component.getQty());
     }
 }

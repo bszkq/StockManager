@@ -1,38 +1,73 @@
 package com.e.stockmanager.Activitys;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.database.sqlite.SQLiteException;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 
 import com.e.stockmanager.DbHelpers.DbHelperComponents;
 import com.e.stockmanager.R;
 import com.e.stockmanager.Utils.AdapterComponents;
 import com.e.stockmanager.Utils.ListComponents;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.UUID;
 
 public class ComponentsActivity extends MainActivity {
+    private static final int MENU_OPEN_DATA_SHEET = 1;
+    private static final int MENU_EDIT_COMPONENT = 2;
+    private static final int MENU_DELETE_COMPONENT = 3;
+    private static final String STATE_IMAGE_PATH = "state_image_path";
+    private static final String STATE_CAMERA_FILE = "state_camera_file";
+    private static final int MAX_IMAGE_DIMENSION = 1024;
+    private static final long MAX_IMAGE_FILE_SIZE = 20L * 1024 * 1024;
+
     private ListView listView;
     private ArrayList<ListComponents> components;
     private AdapterComponents adapterComponents;
     private DbHelperComponents dbHelperComponents;
     private ActivityResultLauncher<String> pdfPicker;
+    private ActivityResultLauncher<PickVisualMediaRequest> imagePicker;
+    private ActivityResultLauncher<Uri> cameraLauncher;
     private String selectedDataSheetUri = "";
+    private String selectedImagePath = "";
+    private File pendingCameraFile;
+    private ImageView dialogImageView;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         toolbar.setSubtitle("Components");
         dbHelperComponents = new DbHelperComponents(this);
+        if (savedInstanceState != null) {
+            selectedImagePath = savedInstanceState.getString(STATE_IMAGE_PATH, "");
+            String cameraPath = savedInstanceState.getString(STATE_CAMERA_FILE);
+            if (cameraPath != null) {
+                pendingCameraFile = new File(cameraPath);
+            }
+        }
         pdfPicker = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 uri -> {
@@ -46,12 +81,20 @@ public class ComponentsActivity extends MainActivity {
                         }
                     }
                 });
+        imagePicker = registerForActivityResult(
+                new ActivityResultContracts.PickVisualMedia(),
+                this::onGalleryImageSelected);
+        cameraLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicture(),
+                this::onCameraPhotoTaken);
         listView = findViewById(R.id.list_view);
         listShow();
         adapterComponents = new AdapterComponents(this, components);
         listView.setAdapter(adapterComponents);
-        listView.setOnItemClickListener((parent, view, position, id) ->
-                showComponentOptions(components.get(position)));
+        listView.setOnItemLongClickListener((parent, view, position, id) -> {
+            showComponentOptions(view, components.get(position));
+            return true;
+        });
     }
 
     @Override
@@ -59,24 +102,37 @@ public class ComponentsActivity extends MainActivity {
         showComponentDialog(null);
     }
 
-    private void showComponentOptions(ListComponents component) {
-        CharSequence[] options = component.getDataSheetPath() == null
-                || component.getDataSheetPath().isEmpty()
-                ? new CharSequence[]{"Edit", "Delete"}
-                : new CharSequence[]{"Open data sheet", "Edit", "Delete"};
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putString(STATE_IMAGE_PATH, selectedImagePath);
+        if (pendingCameraFile != null) {
+            outState.putString(STATE_CAMERA_FILE, pendingCameraFile.getAbsolutePath());
+        }
+        super.onSaveInstanceState(outState);
+    }
 
-        new AlertDialog.Builder(this)
-                .setTitle(component.getPartNumber())
-                .setItems(options, (dialog, which) -> {
-                    if (options[which].equals("Open data sheet")) {
-                        openDataSheet(component.getDataSheetPath());
-                    } else if (options[which].equals("Edit")) {
-                        showComponentDialog(component);
-                    } else {
-                        confirmDelete(component);
-                    }
-                })
-                .show();
+    private void showComponentOptions(View anchor, ListComponents component) {
+        PopupMenu popupMenu = new PopupMenu(this, anchor);
+        if (component.getDataSheetPath() != null
+                && !component.getDataSheetPath().isEmpty()) {
+            popupMenu.getMenu().add(Menu.NONE, MENU_OPEN_DATA_SHEET, Menu.NONE,
+                    getString(R.string.open_data_sheet));
+        }
+        popupMenu.getMenu().add(Menu.NONE, MENU_EDIT_COMPONENT, Menu.NONE,
+                getString(R.string.edit_component));
+        popupMenu.getMenu().add(Menu.NONE, MENU_DELETE_COMPONENT, Menu.NONE,
+                getString(R.string.delete_component));
+        popupMenu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == MENU_OPEN_DATA_SHEET) {
+                openDataSheet(component.getDataSheetPath());
+            } else if (item.getItemId() == MENU_EDIT_COMPONENT) {
+                showComponentDialog(component);
+            } else if (item.getItemId() == MENU_DELETE_COMPONENT) {
+                confirmDelete(component);
+            }
+            return true;
+        });
+        popupMenu.show();
     }
 
     private void openDataSheet(String uriValue) {
@@ -92,16 +148,23 @@ public class ComponentsActivity extends MainActivity {
 
     private void confirmDelete(ListComponents component) {
         new AlertDialog.Builder(this)
-                .setTitle("Delete component")
-                .setMessage("Delete " + component.getPartNumber() + "?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    if (dbHelperComponents.deleteComponent(component.getId()) > 0) {
-                        refreshComponents();
-                        Toast.makeText(this, "Component deleted",
-                                Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this, "Could not delete component",
+                .setTitle(R.string.delete_component)
+                .setMessage(getString(R.string.confirm_delete_component,
+                        component.getPartNumber()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete_component, (dialog, which) -> {
+                    try {
+                        if (dbHelperComponents.deleteComponent(component.getId()) > 0) {
+                            deleteImageIfUnreferenced(component.getImagePath(), "");
+                            refreshComponents();
+                            Toast.makeText(this, R.string.component_deleted,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, R.string.component_delete_failed,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (SQLiteException exception) {
+                        Toast.makeText(this, R.string.component_delete_failed,
                                 Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -110,6 +173,9 @@ public class ComponentsActivity extends MainActivity {
 
     private void showComponentDialog(ListComponents existing) {
         selectedDataSheetUri = "";
+        selectedImagePath = existing == null || existing.getImagePath() == null
+                ? "" : existing.getImagePath();
+        String originalImagePath = selectedImagePath;
         View dialogView = getLayoutInflater().inflate(R.layout.component_layout_add, null);
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(existing == null ? "Add Component" : "Edit Component")
@@ -128,6 +194,7 @@ public class ComponentsActivity extends MainActivity {
                 R.id.components_layout_add_edittext_description);
         EditText quantity = dialogView.findViewById(
                 R.id.components_layout_add_edittext_qty);
+        dialogImageView = dialogView.findViewById(R.id.components_layout_add_image);
         if (existing != null) {
             partNumber.setText(existing.getPartNumber());
             type.setText(existing.getType());
@@ -137,12 +204,28 @@ public class ComponentsActivity extends MainActivity {
             quantity.setText(String.valueOf(existing.getQty()));
             selectedDataSheetUri = existing.getDataSheetPath();
         }
+        Button addButton = dialogView.findViewById(
+                R.id.components_layout_add_btn_Add);
+        if (existing != null) {
+            addButton.setText(R.string.update);
+        }
+        showComponentImage(selectedImagePath);
+
+        dialogImageView.setOnClickListener(view -> showImageSourceChoices());
+        boolean[] imageSaved = {false};
+        dialog.setOnDismissListener(dismissed -> {
+            if (!imageSaved[0]) {
+                deleteImageIfUnreferenced(selectedImagePath, originalImagePath);
+                selectedImagePath = originalImagePath;
+            }
+            dialogImageView = null;
+        });
 
         dialogView.findViewById(R.id.components_layout_add_btn_cancel)
                 .setOnClickListener(view -> dialog.dismiss());
         dialogView.findViewById(R.id.components_layout_add_btn_selectpdf)
                 .setOnClickListener(view -> pdfPicker.launch("application/pdf"));
-        dialogView.findViewById(R.id.components_layout_add_btn_Add)
+        addButton
                 .setOnClickListener(view -> {
                     String partNumberValue = partNumber.getText().toString().trim();
                     String typeValue = type.getText().toString().trim();
@@ -179,29 +262,37 @@ public class ComponentsActivity extends MainActivity {
                     }
 
                     long savedId;
-                    if (existing == null) {
-                        savedId = dbHelperComponents.insertComponent(
-                            partNumberValue,
-                            typeValue,
-                            packageName.getText().toString().trim(),
-                            packageBeside.getText().toString().trim(),
-                            description.getText().toString().trim(),
-                            "",
-                            selectedDataSheetUri,
-                            quantityNumber);
-                    } else {
-                        savedId = dbHelperComponents.updateComponent(
-                                existing.getId(), partNumberValue, typeValue,
-                                packageName.getText().toString().trim(),
-                                packageBeside.getText().toString().trim(),
-                                description.getText().toString().trim(),
-                                "", selectedDataSheetUri, quantityNumber);
-                    }
-                    if (savedId == -1 || (existing != null && savedId == 0)) {
-                        Toast.makeText(this, "Could not save component",
+                    try {
+                        if (existing == null) {
+                            savedId = dbHelperComponents.insertComponent(
+                                    partNumberValue,
+                                    typeValue,
+                                    packageName.getText().toString().trim(),
+                                    packageBeside.getText().toString().trim(),
+                                    description.getText().toString().trim(),
+                                    selectedImagePath,
+                                    selectedDataSheetUri,
+                                    quantityNumber);
+                        } else {
+                            savedId = dbHelperComponents.updateComponent(
+                                    existing.getId(), partNumberValue, typeValue,
+                                    packageName.getText().toString().trim(),
+                                    packageBeside.getText().toString().trim(),
+                                    description.getText().toString().trim(),
+                                    selectedImagePath, selectedDataSheetUri, quantityNumber);
+                        }
+                    } catch (SQLiteException exception) {
+                        Toast.makeText(this, R.string.component_save_failed,
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    if (savedId == -1 || (existing != null && savedId == 0)) {
+                        Toast.makeText(this, R.string.component_save_failed,
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    imageSaved[0] = true;
+                    deleteImageIfUnreferenced(originalImagePath, selectedImagePath);
                     refreshComponents();
                     dialog.dismiss();
                     Toast.makeText(this,
@@ -209,6 +300,223 @@ public class ComponentsActivity extends MainActivity {
                             Toast.LENGTH_SHORT).show();
                 });
         dialog.show();
+    }
+
+    private void showImageSourceChoices() {
+        CharSequence[] choices = selectedImagePath.isEmpty()
+                ? new CharSequence[]{
+                        getString(R.string.choose_from_gallery),
+                        getString(R.string.take_photo)
+                }
+                : new CharSequence[]{
+                        getString(R.string.choose_from_gallery),
+                        getString(R.string.take_photo),
+                        getString(R.string.remove_image)
+                };
+        new AlertDialog.Builder(this)
+                .setItems(choices, (dialog, which) -> {
+                    if (which == 0) {
+                        imagePicker.launch(new PickVisualMediaRequest.Builder()
+                                .setMediaType(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+                    } else if (which == 1) {
+                        takePhoto();
+                    } else {
+                        String previousImagePath = selectedImagePath;
+                        selectedImagePath = "";
+                        deleteImageIfUnreferenced(previousImagePath, "");
+                        dialogImageView.setImageResource(R.drawable.ch591r);
+                    }
+                })
+                .show();
+    }
+
+    private void onGalleryImageSelected(Uri uri) {
+        if (uri == null || dialogImageView == null) {
+            return;
+        }
+
+        File imageFile = null;
+        try (InputStream input = getContentResolver().openInputStream(uri)) {
+            if (input == null) {
+                throw new IOException("Unable to open selected image");
+            }
+            imageFile = createImageFile();
+            try (FileOutputStream output = new FileOutputStream(imageFile)) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                long totalBytes = 0;
+                while ((bytesRead = input.read(buffer)) != -1) {
+                    totalBytes += bytesRead;
+                    if (totalBytes > MAX_IMAGE_FILE_SIZE) {
+                        throw new IOException("Selected image is too large");
+                    }
+                    output.write(buffer, 0, bytesRead);
+                }
+            }
+
+            Bitmap preview = decodeSampledBitmap(
+                    imageFile, MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
+            if (preview == null) {
+                throw new IOException("Selected file is not a supported image");
+            }
+            useSelectedImage(imageFile, preview);
+        } catch (IOException | SecurityException exception) {
+            if (imageFile != null) {
+                imageFile.delete();
+            }
+            showImageError();
+        }
+    }
+
+    private void takePhoto() {
+        try {
+            pendingCameraFile = File.createTempFile("camera_", ".img", getImageDirectory());
+            Uri outputUri = FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", pendingCameraFile);
+            cameraLauncher.launch(outputUri);
+        } catch (ActivityNotFoundException exception) {
+            deletePendingCameraFile();
+            Toast.makeText(this, R.string.camera_unavailable, Toast.LENGTH_SHORT).show();
+        } catch (IOException | IllegalArgumentException exception) {
+            deletePendingCameraFile();
+            showImageError();
+        }
+    }
+
+    private void onCameraPhotoTaken(Boolean captured) {
+        File cameraFile = pendingCameraFile;
+        pendingCameraFile = null;
+        if (cameraFile == null) {
+            return;
+        }
+        if (!Boolean.TRUE.equals(captured)) {
+            cameraFile.delete();
+            return;
+        }
+        boolean tooLarge = cameraFile.length() > MAX_IMAGE_FILE_SIZE;
+        if (dialogImageView == null || tooLarge) {
+            cameraFile.delete();
+            if (tooLarge) {
+                showImageError();
+            }
+            return;
+        }
+
+        Bitmap preview = decodeSampledBitmap(
+                cameraFile, MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
+        if (preview == null) {
+            cameraFile.delete();
+            showImageError();
+            return;
+        }
+
+        File savedFile = new File(getFilesDir(),
+                "component_images/" + UUID.randomUUID() + ".img");
+        if (!cameraFile.renameTo(savedFile)) {
+            cameraFile.delete();
+            showImageError();
+            return;
+        }
+        useSelectedImage(savedFile, preview);
+    }
+
+    private void useSelectedImage(File imageFile, Bitmap preview) {
+        String previousImagePath = selectedImagePath;
+        selectedImagePath = imageFile.getName();
+        if (dialogImageView != null) {
+            dialogImageView.setImageBitmap(preview);
+        }
+        deleteImageIfUnreferenced(previousImagePath, selectedImagePath);
+    }
+
+    private File createImageFile() throws IOException {
+        return File.createTempFile("component_", ".img", getImageDirectory());
+    }
+
+    private File getImageDirectory() throws IOException {
+        File directory = new File(getFilesDir(), "component_images");
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw new IOException("Unable to create image storage");
+        }
+        return directory;
+    }
+
+    private Bitmap decodeSampledBitmap(File imageFile, int requestedWidth,
+                                       int requestedHeight) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(imageFile.getAbsolutePath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            return null;
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = calculateSampleSize(
+                bounds.outWidth, bounds.outHeight, requestedWidth, requestedHeight);
+        return BitmapFactory.decodeFile(imageFile.getAbsolutePath(), options);
+    }
+
+    private int calculateSampleSize(int width, int height,
+                                    int requestedWidth, int requestedHeight) {
+        int sampleSize = 1;
+        while (width / sampleSize > requestedWidth
+                || height / sampleSize > requestedHeight) {
+            sampleSize *= 2;
+        }
+        return sampleSize;
+    }
+
+    private void showComponentImage(String imagePath) {
+        if (dialogImageView == null) {
+            return;
+        }
+        if (imagePath == null || imagePath.isEmpty()) {
+            dialogImageView.setImageResource(R.drawable.ch591r);
+            return;
+        }
+        if (!imagePath.equals(new File(imagePath).getName())) {
+            showImageError();
+            return;
+        }
+        File imageFile = new File(getFilesDir(), "component_images/" + imagePath);
+        Bitmap bitmap = decodeSampledBitmap(
+                imageFile, MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
+        if (bitmap == null) {
+            dialogImageView.setImageResource(R.drawable.ch591r);
+            showImageError();
+            return;
+        }
+        dialogImageView.setImageBitmap(bitmap);
+    }
+
+    private void deleteImageIfUnreferenced(String imagePath, String retainedPath) {
+        if (imagePath == null || imagePath.isEmpty() || imagePath.equals(retainedPath)
+                || !imagePath.equals(new File(imagePath).getName())) {
+            return;
+        }
+        try {
+            if (dbHelperComponents.isImagePathInUse(imagePath)) {
+                return;
+            }
+        } catch (SQLiteException exception) {
+            Toast.makeText(this, R.string.image_cleanup_failed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new File(getFilesDir(), "component_images/" + imagePath).delete();
+    }
+
+    private void deletePendingCameraFile() {
+        if (pendingCameraFile != null) {
+            pendingCameraFile.delete();
+            pendingCameraFile = null;
+        }
+    }
+
+    private void showImageError() {
+        Toast.makeText(this, R.string.image_load_failed, Toast.LENGTH_SHORT).show();
     }
 
     private void refreshComponents() {
