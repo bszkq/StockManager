@@ -91,6 +91,7 @@ public class ComponentsActivity extends MainActivity {
         listShow();
         adapterComponents = new AdapterComponents(this, components);
         listView.setAdapter(adapterComponents);
+        showEmptyState(components.isEmpty(), R.string.no_components);
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
             showComponentOptions(view, components.get(position));
             return true;
@@ -523,6 +524,7 @@ public class ComponentsActivity extends MainActivity {
         components.clear();
         components.addAll(dbHelperComponents.getAllComponents());
         adapterComponents.notifyDataSetChanged();
+        showEmptyState(components.isEmpty(), R.string.no_components);
     }
 
     private void listShow() {

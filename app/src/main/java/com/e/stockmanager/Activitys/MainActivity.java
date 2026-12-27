@@ -5,11 +5,12 @@ import static com.e.stockmanager.R.id.navi_computers;
 import static com.e.stockmanager.R.id.navi_componets_stock;
 
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ListView;
 import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -32,8 +33,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        hideStatusBar();
 
         toolbar = findViewById(R.id.tool_Bar);
         setSupportActionBar(toolbar);
@@ -87,14 +86,14 @@ public class MainActivity extends AppCompatActivity {
         Toast.makeText(this, "Please Select Database!", Toast.LENGTH_SHORT).show();
     }
 
-    private void hideStatusBar() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            getWindow().setDecorFitsSystemWindows(false);
-            getWindow().getInsetsController().hide(
-                    android.view.WindowInsets.Type.statusBars());
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_FULLSCREEN);
+    protected void showEmptyState(boolean empty, int messageResId) {
+        TextView emptyView = findViewById(R.id.list_empty);
+        ListView listView = findViewById(R.id.list_view);
+        if (emptyView == null || listView == null) {
+            return;
         }
+        emptyView.setText(messageResId);
+        emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+        listView.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 }

@@ -23,6 +23,7 @@ public class ComponentsStockActivity extends MainActivity {
         ArrayList<ListComponents> components = dbHelperComponents.getAllComponents();
         ListView listView = findViewById(R.id.list_view);
         listView.setAdapter(new AdapterComponents(this, components));
+        showEmptyState(components.isEmpty(), R.string.no_components);
         listView.setOnItemClickListener((AdapterView<?> parent, android.view.View view,
                                          int position, long id) ->
                 Toast.makeText(this, components.get(position).getPartNumber(),

@@ -13,11 +13,14 @@
 
 
     <androidx.drawerlayout.widget.DrawerLayout
-
-        android:layout_height="match_parent"
-        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_width="0dp"
         android:id="@+id/drawerlayout"
         android:fitsSystemWindows="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         tools:openDrawer="start"
         tools:context=".Activitys.MainActivity">
 
@@ -51,6 +54,20 @@
                 android:paddingBottom="72dp"
                 android:scrollbars="vertical"
                 android:clipToPadding="false" />
+
+            <TextView
+                android:id="@+id/list_empty"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="32dp"
+                android:text="@string/no_records"
+                android:textAlignment="center"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textDirection="locale"
+                android:textSize="16sp"
+                android:visibility="gone" />
 
 
 

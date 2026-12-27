@@ -29,6 +29,7 @@ public class ComputersActivity extends MainActivity {
         computers = dbHelper.getAllComputers();
         adapter = new AdapterComputers(this, computers);
         listView.setAdapter(adapter);
+        showEmptyState(computers.isEmpty(), R.string.no_computers);
         listView.setOnItemClickListener((parent, view, position, id) ->
                 showComputerOptions(computers.get(position)));
     }
@@ -178,6 +179,7 @@ public class ComputersActivity extends MainActivity {
         computers.clear();
         computers.addAll(dbHelper.getAllComputers());
         adapter.notifyDataSetChanged();
+        showEmptyState(computers.isEmpty(), R.string.no_computers);
     }
 
     @Override

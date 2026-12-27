@@ -35,4 +35,7 @@
     <string name="remove_image">Remove image</string>
     <string name="open_data_sheet">Open data sheet</string>
     <string name="image_cleanup_failed">Could not verify image usage; image was retained</string>
+    <string name="no_records">No records to show</string>
+    <string name="no_components">No components found</string>
+    <string name="no_computers">No computers found</string>
 </resources>

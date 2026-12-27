@@ -34,4 +34,7 @@
     <string name="remove_image">حذف تصویر</string>
     <string name="open_data_sheet">باز کردن دیتاشیت</string>
     <string name="image_cleanup_failed">استفاده از تصویر قابل تأیید نیست؛ تصویر حفظ شد</string>
+    <string name="no_records">موردی برای نمایش وجود ندارد</string>
+    <string name="no_components">هیچ قطعه‌ای یافت نشد</string>
+    <string name="no_computers">هیچ رایانه‌ای یافت نشد</string>
 </resources>
