@@ -50,4 +50,8 @@
     <string name="computer_model">مدل</string>
     <string name="computer_serial">شماره سریال</string>
     <string name="add_computer">افزودن رایانه</string>
+    <string name="theme">ظاهر برنامه</string>
+    <string name="theme_system">پیش‌فرض سیستم</string>
+    <string name="theme_light">حالت روشن</string>
+    <string name="theme_dark">حالت تاریک</string>
 </resources>

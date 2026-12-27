@@ -51,4 +51,8 @@
     <string name="computer_model">Model</string>
     <string name="computer_serial">Serial number</string>
     <string name="add_computer">Add Computer</string>
+    <string name="theme">Appearance</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_light">Light Mode</string>
+    <string name="theme_dark">Dark Mode</string>
 </resources>

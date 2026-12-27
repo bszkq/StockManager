@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -15,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.e.stockmanager.DbHelpers.DbHelperComponents;
 import com.e.stockmanager.R;
+import com.e.stockmanager.Utils.ThemeManager;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -28,11 +30,35 @@ public class SettingActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        ThemeManager.applyTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setting);
 
         Button backupButton = findViewById(R.id.setting_backup);
         Button restoreButton = findViewById(R.id.setting_restore);
+        RadioGroup themeOptions = findViewById(R.id.theme_mode_options);
+        int themeMode = ThemeManager.getThemeMode(this);
+        if (themeMode == ThemeManager.MODE_LIGHT) {
+            themeOptions.check(R.id.theme_mode_light);
+        } else if (themeMode == ThemeManager.MODE_DARK) {
+            themeOptions.check(R.id.theme_mode_dark);
+        } else {
+            themeOptions.check(R.id.theme_mode_system);
+        }
+        themeOptions.setOnCheckedChangeListener((group, checkedId) -> {
+            int selectedMode;
+            if (checkedId == R.id.theme_mode_light) {
+                selectedMode = ThemeManager.MODE_LIGHT;
+            } else if (checkedId == R.id.theme_mode_dark) {
+                selectedMode = ThemeManager.MODE_DARK;
+            } else {
+                selectedMode = ThemeManager.MODE_SYSTEM;
+            }
+            if (selectedMode != ThemeManager.getThemeMode(this)) {
+                ThemeManager.setThemeMode(this, selectedMode);
+                recreate();
+            }
+        });
         backupLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
