@@ -23,7 +23,7 @@ public class ComputersActivity extends MainActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        toolbar.setSubtitle("Computers");
+        toolbar.setSubtitle(R.string.computers);
         dbHelper = new DbHelperComputers(this);
         ListView listView = findViewById(R.id.list_view);
         computers = dbHelper.getAllComputers();
@@ -42,7 +42,10 @@ public class ComputersActivity extends MainActivity {
     private void showComputerOptions(ListComputers computer) {
         new AlertDialog.Builder(this)
                 .setTitle(computer.getName())
-                .setItems(new CharSequence[]{"Edit", "Delete"},
+                .setItems(new CharSequence[]{
+                        getString(R.string.edit_computer),
+                        getString(R.string.delete_computer)
+                },
                         (dialog, which) -> {
                             if (which == 0) {
                                 showComputerDialog(computer);
@@ -55,16 +58,16 @@ public class ComputersActivity extends MainActivity {
 
     private void confirmDelete(ListComputers computer) {
         new AlertDialog.Builder(this)
-                .setTitle("Delete computer")
-                .setMessage("Delete " + computer.getName() + "?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (dialog, which) -> {
+                .setTitle(R.string.delete_computer)
+                .setMessage(getString(R.string.confirm_delete_computer, computer.getName()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete_computer, (dialog, which) -> {
                     if (dbHelper.deleteComputer(computer.getId()) > 0) {
                         refreshComputers();
-                        Toast.makeText(this, "Computer deleted",
+                        Toast.makeText(this, R.string.computer_deleted,
                                 Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(this, "Could not delete computer",
+                        Toast.makeText(this, R.string.computer_delete_failed,
                                 Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -77,12 +80,12 @@ public class ComputersActivity extends MainActivity {
         int padding = (int) (20 * getResources().getDisplayMetrics().density);
         container.setPadding(padding, padding / 2, padding, padding / 2);
 
-        EditText name = createField("Name", InputType.TYPE_CLASS_TEXT);
-        EditText model = createField("Model", InputType.TYPE_CLASS_TEXT);
-        EditText serialNumber = createField("Serial number", InputType.TYPE_CLASS_TEXT);
-        EditText description = createField("Description",
+        EditText name = createField(getString(R.string.computer_name), InputType.TYPE_CLASS_TEXT);
+        EditText model = createField(getString(R.string.computer_model), InputType.TYPE_CLASS_TEXT);
+        EditText serialNumber = createField(getString(R.string.computer_serial), InputType.TYPE_CLASS_TEXT);
+        EditText description = createField(getString(R.string.description),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        EditText quantity = createField("Quantity", InputType.TYPE_CLASS_NUMBER);
+        EditText quantity = createField(getString(R.string.quantity), InputType.TYPE_CLASS_NUMBER);
 
         container.addView(name);
         container.addView(model);
@@ -99,10 +102,10 @@ public class ComputersActivity extends MainActivity {
         }
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "Add Computer" : "Edit Computer")
+                .setTitle(existing == null ? R.string.add_computer : R.string.edit_computer)
                 .setView(container)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton(existing == null ? "Add" : "Save", null)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(existing == null ? R.string.add : R.string.update, null)
                 .create();
 
         dialog.setOnShowListener(showDialog -> {
@@ -150,7 +153,7 @@ public class ComputersActivity extends MainActivity {
                             quantityNumber);
                 }
                 if (savedId == -1 || (existing != null && savedId == 0)) {
-                    Toast.makeText(this, "Could not save computer",
+                    Toast.makeText(this, R.string.computer_save_failed,
                             Toast.LENGTH_SHORT).show();
                     return;
                 }

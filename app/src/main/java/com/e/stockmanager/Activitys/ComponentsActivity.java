@@ -59,7 +59,7 @@ public class ComponentsActivity extends MainActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        toolbar.setSubtitle("Components");
+        toolbar.setSubtitle(R.string.components);
         dbHelperComponents = new DbHelperComponents(this);
         if (savedInstanceState != null) {
             selectedImagePath = savedInstanceState.getString(STATE_IMAGE_PATH, "");
@@ -142,7 +142,7 @@ public class ComponentsActivity extends MainActivity {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(intent);
         } catch (Exception exception) {
-            Toast.makeText(this, "Could not open data sheet",
+            Toast.makeText(this, R.string.data_sheet_open_failed,
                     Toast.LENGTH_SHORT).show();
         }
     }
@@ -179,7 +179,7 @@ public class ComponentsActivity extends MainActivity {
         String originalImagePath = selectedImagePath;
         View dialogView = getLayoutInflater().inflate(R.layout.component_layout_add, null);
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "Add Component" : "Edit Component")
+                .setTitle(existing == null ? R.string.add_component : R.string.edit_component)
                 .setView(dialogView)
                 .create();
 

@@ -38,4 +38,17 @@
     <string name="no_records">No records to show</string>
     <string name="no_components">No components found</string>
     <string name="no_computers">No computers found</string>
+    <string name="data_sheet_open_failed">Could not open data sheet</string>
+    <string name="computer_deleted">Computer deleted</string>
+    <string name="computer_delete_failed">Could not delete computer</string>
+    <string name="computer_save_failed">Could not save computer</string>
+    <string name="please_select_database">Please select an inventory first</string>
+    <string name="add_component">Add Component</string>
+    <string name="edit_computer">Edit Computer</string>
+    <string name="delete_computer">Delete Computer</string>
+    <string name="confirm_delete_computer">Delete %1$s?</string>
+    <string name="computer_name">Name</string>
+    <string name="computer_model">Model</string>
+    <string name="computer_serial">Serial number</string>
+    <string name="add_computer">Add Computer</string>
 </resources>

@@ -37,4 +37,17 @@
     <string name="no_records">موردی برای نمایش وجود ندارد</string>
     <string name="no_components">هیچ قطعه‌ای یافت نشد</string>
     <string name="no_computers">هیچ رایانه‌ای یافت نشد</string>
+    <string name="data_sheet_open_failed">امکان باز کردن دیتاشیت وجود ندارد</string>
+    <string name="computer_deleted">رایانه حذف شد</string>
+    <string name="computer_delete_failed">امکان حذف رایانه وجود ندارد</string>
+    <string name="computer_save_failed">امکان ذخیره رایانه وجود ندارد</string>
+    <string name="please_select_database">لطفاً ابتدا یک موجودی را انتخاب کنید</string>
+    <string name="add_component">افزودن قطعه</string>
+    <string name="edit_computer">ویرایش رایانه</string>
+    <string name="delete_computer">حذف رایانه</string>
+    <string name="confirm_delete_computer">«%1$s» حذف شود؟</string>
+    <string name="computer_name">نام</string>
+    <string name="computer_model">مدل</string>
+    <string name="computer_serial">شماره سریال</string>
+    <string name="add_computer">افزودن رایانه</string>
 </resources>

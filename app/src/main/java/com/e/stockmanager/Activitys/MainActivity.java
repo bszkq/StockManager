@@ -83,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void OnBottomNavigation_Add(){
-        Toast.makeText(this, "Please Select Database!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.please_select_database, Toast.LENGTH_SHORT).show();
     }
 
     protected void showEmptyState(boolean empty, int messageResId) {
