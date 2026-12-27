@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:layoutDirection="locale">
+
+<LinearLayout
     android:layout_width="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:layoutDirection="locale"
+    android:background="@color/background"
     android:padding="24dp">
 
     <TextView
@@ -31,21 +39,24 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/theme_system"
-            android:textColor="?attr/colorOnSurface" />
+            android:textColor="?attr/colorOnSurface"
+            app:buttonTint="?attr/colorPrimary" />
 
         <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/theme_mode_light"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/theme_light"
-            android:textColor="?attr/colorOnSurface" />
+            android:textColor="?attr/colorOnSurface"
+            app:buttonTint="?attr/colorPrimary" />
 
         <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/theme_mode_dark"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/theme_dark"
-            android:textColor="?attr/colorOnSurface" />
+            android:textColor="?attr/colorOnSurface"
+            app:buttonTint="?attr/colorPrimary" />
     </RadioGroup>
 
     <Button
@@ -54,6 +65,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
+        style="@style/Widget.Material3.Button"
+        android:textColor="?attr/colorOnPrimary"
+        app:backgroundTint="?attr/colorPrimary"
           />
 
     <Button
@@ -61,5 +75,10 @@
         android:id="@+id/setting_restore"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:textColor="?attr/colorOnSecondaryContainer"
+        app:backgroundTint="?attr/colorSecondaryContainer"
          />
 </LinearLayout>
+
+</ScrollView>

@@ -12,6 +12,8 @@
         android:layout_height="wrap_content"
         android:layout_margin="3dp"
         app:cardCornerRadius="20dp"
+        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardElevation="3dp"
         app:contentPadding="3dp">
 
         <LinearLayout
