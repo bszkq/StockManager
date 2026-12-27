@@ -1,17 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:layoutDirection="locale">
+
 <LinearLayout
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:gravity="center"
     android:orientation="vertical"
-    android:layout_width="match_parent">
+    android:layout_width="match_parent"
+    android:layoutDirection="locale"
+    android:padding="16dp">
     <EditText
         android:id="@+id/components_layout_add_edittext_part"
         android:hint="@string/part_number"
         android:inputType="text"
         android:importantForAutofill="no"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
     <EditText
@@ -19,6 +29,8 @@
         android:hint="@string/component_type"
         android:inputType="text"
         android:importantForAutofill="no"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
     <EditText
@@ -26,6 +38,8 @@
         android:hint="@string/package_name"
         android:inputType="text"
         android:importantForAutofill="no"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
     <EditText
@@ -33,6 +47,8 @@
         android:hint="@string/package_beside"
         android:inputType="text"
         android:importantForAutofill="no"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
     <EditText
@@ -40,6 +56,8 @@
         android:hint="@string/description"
         android:inputType="textMultiLine"
         android:importantForAutofill="no"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
     <EditText
@@ -47,6 +65,8 @@
         android:inputType="number"
         android:hint="@string/quantity"
         android:importantForAutofill="no"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 
@@ -63,13 +83,16 @@
         android:contentDescription="@string/select_component_image"
         android:clickable="true"
         android:focusable="true"
+        android:scaleType="centerCrop"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
         android:src="@drawable/ch591r" />
 
     <LinearLayout
         style="?android:attr/buttonBarStyle"
         android:gravity="center"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <Button
@@ -86,4 +109,6 @@
             android:layout_height="wrap_content"/>
     </LinearLayout>
 
-</LinearLayout>
+    </LinearLayout>
+
+</ScrollView>

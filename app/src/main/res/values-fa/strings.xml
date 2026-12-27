@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مدیر موجودی</string>
+    <string name="open">باز کردن منوی ناوبری</string>
+    <string name="close">بستن منوی ناوبری</string>
+    <string name="backup">پشتیبان‌گیری</string>
+    <string name="restore">بازیابی</string>
+    <string name="exit">خروج</string>
+    <string name="add">افزودن</string>
+    <string name="setting">تنظیمات</string>
+    <string name="components">قطعات</string>
+    <string name="components_stock">موجودی قطعات</string>
+    <string name="computers">رایانه‌ها</string>
+    <string name="part_number">شماره قطعه</string>
+    <string name="component_type">نوع</string>
+    <string name="package_name">بسته</string>
+    <string name="package_beside">بسته جانبی</string>
+    <string name="description">توضیحات</string>
+    <string name="quantity">تعداد</string>
+    <string name="select_pdf">انتخاب PDF</string>
+    <string name="cancel">انصراف</string>
+    <string name="select_component_image">انتخاب تصویر قطعه</string>
+    <string name="choose_from_gallery">انتخاب از گالری</string>
+    <string name="take_photo">گرفتن عکس</string>
+    <string name="image_load_failed">این تصویر قابل بارگذاری نیست</string>
+    <string name="camera_unavailable">برنامه دوربین در دسترس نیست</string>
+    <string name="edit_component">ویرایش قطعه</string>
+    <string name="delete_component">حذف قطعه</string>
+    <string name="confirm_delete_component">«%1$s» حذف شود؟</string>
+    <string name="component_deleted">قطعه حذف شد</string>
+    <string name="component_delete_failed">امکان حذف قطعه وجود ندارد</string>
+    <string name="component_save_failed">امکان ذخیره قطعه وجود ندارد</string>
+    <string name="update">به‌روزرسانی</string>
+    <string name="remove_image">حذف تصویر</string>
+    <string name="open_data_sheet">باز کردن دیتاشیت</string>
+    <string name="image_cleanup_failed">استفاده از تصویر قابل تأیید نیست؛ تصویر حفظ شد</string>
+</resources>

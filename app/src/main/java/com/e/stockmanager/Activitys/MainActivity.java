@@ -49,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigationView = findViewById(R.id.bottom_navigation);
         bottomNavigationView.setOnItemSelectedListener(this::onNavigationItemSelected_BottomView);
 
-        toolbar.setSubtitle("Stock Manager");
+        toolbar.setSubtitle(R.string.app_name);
     }
 
     public boolean onNavigationItemSelected_NavigationView(@NonNull MenuItem menuItem) {
