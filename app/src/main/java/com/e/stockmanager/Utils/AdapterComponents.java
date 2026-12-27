@@ -57,7 +57,7 @@ public class AdapterComponents extends BaseAdapter {
         holder.packageBeside.setText(component.getPackage_Beside());
         holder.description.setText(component.getDescription());
         holder.qty.setText(String.valueOf(component.getQty()));
-        holder.image.setImageResource(R.drawable.ch591r);
+        holder.image.setImageResource(R.drawable.ic_component_placeholder);
         String imagePath = component.getImagePath();
         if (imagePath != null && !imagePath.isEmpty()
                 && imagePath.equals(new File(imagePath).getName())) {

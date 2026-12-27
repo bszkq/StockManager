@@ -326,7 +326,7 @@ public class ComponentsActivity extends MainActivity {
                         String previousImagePath = selectedImagePath;
                         selectedImagePath = "";
                         deleteImageIfUnreferenced(previousImagePath, "");
-                        dialogImageView.setImageResource(R.drawable.ch591r);
+                        dialogImageView.setImageResource(R.drawable.ic_component_placeholder);
                     }
                 })
                 .show();
@@ -473,7 +473,7 @@ public class ComponentsActivity extends MainActivity {
             return;
         }
         if (imagePath == null || imagePath.isEmpty()) {
-            dialogImageView.setImageResource(R.drawable.ch591r);
+            dialogImageView.setImageResource(R.drawable.ic_component_placeholder);
             return;
         }
         if (!imagePath.equals(new File(imagePath).getName())) {
@@ -484,7 +484,7 @@ public class ComponentsActivity extends MainActivity {
         Bitmap bitmap = decodeSampledBitmap(
                 imageFile, MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
         if (bitmap == null) {
-            dialogImageView.setImageResource(R.drawable.ch591r);
+            dialogImageView.setImageResource(R.drawable.ic_component_placeholder);
             showImageError();
             return;
         }
