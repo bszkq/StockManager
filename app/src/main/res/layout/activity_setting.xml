@@ -13,7 +13,6 @@
     android:gravity="center"
     android:layout_height="wrap_content"
     android:layoutDirection="locale"
-    android:background="@color/background"
     android:padding="24dp">
 
     <TextView
